@@ -1,42 +1,41 @@
 using IronGyms.Api.DTOs;
 using IronGyms.Api.Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IronGyms.Api.Controllers.Admin;
 
-[ApiController]
 [Route("api/admin/members")]
-[Authorize(Roles = "Admin")]
-public class AdminMembersController : ControllerBase
+public class AdminMembersController : AdminOnlyApiController
 {
-    private readonly IMemberService _service;
+    private readonly IAdminMemberService _service;
+    public AdminMembersController(IAdminMemberService service) => _service = service;
 
-    public AdminMembersController(IMemberService service)
-    {
-        _service = service;
-    }
-
-    // ?search=tên hoặc email, ?isActive=true|false - cả 2 đều optional
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] string? search, [FromQuery] bool? isActive)
-    {
-        var result = await _service.GetAllAsync(search, isActive);
-        return Ok(result);
-    }
+    public async Task<IActionResult> GetAll([FromQuery] AdminMemberQueryParameters query)
+        => Ok(await _service.GetAllAsync(query));
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id)
+        => Ok(await _service.GetByIdAsync(id));
+
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CreateAdminMemberRequestDto dto)
     {
-        var result = await _service.GetByIdAsync(id);
-        return Ok(result);
+        var result = await _service.CreateAsync(dto);
+        return Ok(new ApiResult<AdminMemberDetailDto> { Message = "Đã thêm hội viên", Data = result });
     }
 
-    // Khoá/mở khoá tài khoản - không xoá member thật, chỉ đổi IsActive
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateAdminMemberRequestDto dto)
+    {
+        var result = await _service.UpdateAsync(id, dto);
+        return Ok(new ApiResult<AdminMemberDetailDto> { Message = "Đã cập nhật hội viên", Data = result });
+    }
+
     [HttpPut("{id:guid}/status")]
     public async Task<IActionResult> SetStatus(Guid id, [FromBody] UpdateMemberStatusRequestDto dto)
     {
-        await _service.SetActiveStatusAsync(id, dto.IsActive);
-        return Ok(new { message = dto.IsActive ? "Đã mở khoá tài khoản" : "Đã khoá tài khoản" });
+        await _service.SetStatusAsync(id, dto.IsActive);
+        return Ok(new ApiResult<object> { Message = dto.IsActive ? "Đã mở khoá tài khoản" : "Đã khoá tài khoản" });
     }
 }

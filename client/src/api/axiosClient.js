@@ -26,7 +26,13 @@ axiosClient.interceptors.request.use((config) => {
 // token hết hạn thật...), không phải do access token hết hạn giữa chừng.
 // Thiếu bước lọc này sẽ khiến lỗi login/register sai bị "nuốt" và thay
 // bằng lỗi của chính request refresh, gây hiểu nhầm toast sai nội dung.
-const PUBLIC_AUTH_PATHS = ["/auth/login", "/auth/register", "/auth/refresh"];
+// Khớp bằng includes() nên cũng bao luôn /admin/auth/login và /admin/auth/refresh.
+const PUBLIC_AUTH_PATHS = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/google",
+  "/auth/refresh",
+];
 
 function isPublicAuthCall(url = "") {
   return PUBLIC_AUTH_PATHS.some((path) => url.includes(path));
@@ -81,8 +87,15 @@ axiosClient.interceptors.response.use(
     originalRequest._retry = true;
     isRefreshing = true;
 
+    // Phiên admin và phiên client dùng cookie refresh khác nhau: phải refresh đúng cửa đã đăng nhập.
+    // Đọc area TRƯỚC khi clearAuth() (clearAuth đưa area về "client").
+    const isAdminSession = useAuthStore.getState().area === "admin";
+    const loginPath = isAdminSession ? "/admin/login" : "/login";
+
     try {
-      const { data } = await axiosClient.post("/auth/refresh");
+      const { data } = await axiosClient.post(
+        isAdminSession ? "/admin/auth/refresh" : "/auth/refresh",
+      );
       const newAccessToken = data.accessToken;
 
       useAuthStore.getState().setAccessToken(newAccessToken);
@@ -94,8 +107,8 @@ axiosClient.interceptors.response.use(
       resolveQueue(refreshError, null);
       useAuthStore.getState().clearAuth();
 
-      if (window.location.pathname !== "/login") {
-        window.location.href = "/login";
+      if (window.location.pathname !== loginPath) {
+        window.location.href = loginPath;
       }
       return Promise.reject(refreshError);
     } finally {

@@ -1,34 +1,36 @@
-using IronGyms.Api.Models;
+using IronGyms.Api.DTOs;
 using IronGyms.Api.Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IronGyms.Api.Controllers.Admin;
 
 // Staff cũng cần xem để đối chiếu lúc khách tới quầy thanh toán, không chỉ riêng Admin.
-[ApiController]
+// Xác nhận thu tiền COD của gói nằm ở PUT api/admin/payments/{id}/confirm-cod.
 [Route("api/admin/memberships")]
-[Authorize(Roles = "Admin,Staff")]
-public class AdminMembershipsController : ControllerBase
+public class AdminMembershipsController : StaffApiController
 {
-    private readonly IMemberMembershipService _service;
+    private readonly IAdminMembershipService _service;
 
-    public AdminMembershipsController(IMemberMembershipService service)
+    public AdminMembershipsController(IAdminMembershipService service)
     {
         _service = service;
     }
 
+    // ?status=pending|active|upcoming|expired|cancelled&planId=&method=&search=&from=&to=&sort=&dir=&page=&pageSize=
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] MembershipStatus? status)
-    {
-        var result = await _service.GetAllAsync(status);
-        return Ok(result);
-    }
+    public async Task<IActionResult> GetAll([FromQuery] AdminMembershipQueryParameters query)
+        => Ok(await _service.GetAllAsync(query));
+
+    // Số liệu các ô thống kê đầu trang.
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummary()
+        => Ok(await _service.GetSummaryAsync());
+
+    [HttpGet("plan-options")]
+    public async Task<IActionResult> GetPlanOptions()
+        => Ok(await _service.GetPlanOptionsAsync());
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id)
-    {
-        var result = await _service.GetByIdAsync(id);
-        return Ok(result);
-    }
+        => Ok(await _service.GetByIdAsync(id));
 }

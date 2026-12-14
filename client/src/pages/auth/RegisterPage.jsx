@@ -3,7 +3,7 @@ import DividerWithText from "@/components/ui/DividerWithText";
 import FormField from "@/components/ui/FormField";
 import GoogleButton from "@/components/ui/GoogleButton";
 import PasswordToggleButton from "@/components/ui/PasswordToggleButton";
-import { useRegister } from "@/hooks/auth/useAuth";
+import { useRegister } from "@/hooks/useAuth";
 import { registerSchema } from "@/schemas/authSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -78,7 +78,7 @@ export default function RegisterPage() {
           />
         </FormField>
 
-        <Button type="submit" loading={registerMutation.isPending}>
+        <Button type="submit" fullWidth loading={registerMutation.isPending}>
           Đăng ký
         </Button>
       </form>

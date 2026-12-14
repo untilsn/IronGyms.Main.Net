@@ -9,6 +9,9 @@
   --color-base-100: #131313;
   --color-base-200: #1c1b1b;
   --color-base-300: #2a2a2a;
+
+  /* base-50 = lớp sâu nhất, chỉ dùng cho khung quản trị (sidebar) để tách khỏi vùng nội dung base-100 */
+  --color-base-50: #0e0e0e;
   --color-base-content: #e5e2e1;
 
   /* primary = cam đậm #e86c31, dùng nhiều nhất - nút CTA, giá, link nhấn */
@@ -39,6 +42,40 @@
   --radius-field: 0.5rem;
   --radius-box: 0.75rem;
   --border: 1px;
+
+  --animate-marquee: marquee 25s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  --animate-fade-in: fade-in 0.15s ease-out;
+  --animate-dialog-in: dialog-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 @utility wrapper {
@@ -73,6 +110,7 @@ body {
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 /* *:focus-visible {

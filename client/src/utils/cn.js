@@ -1,10 +1,8 @@
-// utils/cn.js
 import clsx from "clsx";
+import { twMerge } from "tailwind-merge";
 
-// Wrapper mỏng qua clsx - đủ dùng để gộp className kèm điều kiện
-// (vd cn("base", isError && "border-red-500")). Nếu sau này cần merge
-// các class Tailwind trùng nhóm (vd "p-2" ghi đè "p-4"), cân nhắc thêm
-// tailwind-merge, còn hiện tại clsx là đủ.
+// twMerge loại bỏ class Tailwind trùng nhóm (vd "rounded-lg" bị "rounded-none"
+// ghi đè đúng theo thứ tự viết trong code, không phụ thuộc CSS sinh ra trước/sau).
 export function cn(...inputs) {
-  return clsx(...inputs);
+  return twMerge(clsx(...inputs));
 }

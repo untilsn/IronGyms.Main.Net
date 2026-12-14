@@ -19,6 +19,8 @@ export default function Avatar({ src, name, online = false, className }) {
             src={src}
             alt={name ?? "Avatar"}
             className="size-full object-cover"
+            // Ảnh đại diện Google (googleusercontent.com) có thể trả 403 nếu kèm Referer.
+            referrerPolicy="no-referrer"
             onError={() => setFailedSrc(src)}
           />
         ) : (

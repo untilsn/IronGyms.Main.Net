@@ -1,15 +1,12 @@
 using IronGyms.Api.DTOs;
 using IronGyms.Api.Models;
 using IronGyms.Api.Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IronGyms.Api.Controllers.Admin;
 
-[ApiController]
 [Route("api/admin/payments")]
-[Authorize(Roles = "Admin,Staff")]
-public class AdminPaymentsController : ControllerBase
+public class AdminPaymentsController : StaffApiController
 {
     private readonly IPaymentService _service;
 

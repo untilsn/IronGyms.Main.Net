@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using IronGyms.Api.Configuration;
 using IronGyms.Api.Exceptions;
@@ -10,8 +11,9 @@ namespace IronGyms.Api.Services.Payments;
 
 public interface IPayPalClient
 {
-    // referenceId: gắn kèm Id của MemberMembership để đối chiếu nếu cần tra soát trên PayPal Dashboard.
-    Task<(string OrderId, string ApproveUrl)> CreateOrderAsync(decimal amount, string referenceId);
+    // amountVnd: số tiền theo VND (đơn vị giá của hệ thống) - client tự quy đổi sang USD theo PayPal:VndToUsdRate.
+    // referenceId: mã để đối chiếu khi tra soát trên PayPal Dashboard (Id gói tập, hoặc mã đơn hàng).
+    Task<(string OrderId, string ApproveUrl)> CreateOrderAsync(decimal amountVnd, string referenceId);
 
     // Ném ApiException nếu capture thất bại hoặc PayPal báo trạng thái khác COMPLETED.
     Task CaptureOrderAsync(string paypalOrderId);
@@ -31,9 +33,10 @@ public class PayPalClient : IPayPalClient
         _logger = logger;
     }
 
-    public async Task<(string OrderId, string ApproveUrl)> CreateOrderAsync(decimal amount, string referenceId)
+    public async Task<(string OrderId, string ApproveUrl)> CreateOrderAsync(decimal amountVnd, string referenceId)
     {
         var token = await GetAccessTokenAsync();
+        var amountUsd = ConvertVndToUsd(amountVnd);
 
         var body = new
         {
@@ -46,7 +49,7 @@ public class PayPalClient : IPayPalClient
                     amount = new
                     {
                         currency_code = "USD",
-                        value = amount.ToString("F2", CultureInfo.InvariantCulture)
+                        value = amountUsd.ToString("F2", CultureInfo.InvariantCulture)
                     }
                 }
             },
@@ -91,11 +94,20 @@ public class PayPalClient : IPayPalClient
         using var request = new HttpRequestMessage(HttpMethod.Post, $"/v2/checkout/orders/{paypalOrderId}/capture");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
+        // PayPal bắt buộc có Content-Type: application/json cho endpoint capture, kể cả khi không có dữ liệu cần gửi.
+        // Thiếu thì PayPal trả 415 UNSUPPORTED_MEDIA_TYPE ("The request payload is not supported").
+        request.Content = new StringContent("{}", Encoding.UTF8, "application/json");
+
         using var response = await _http.SendAsync(request);
         var rawBody = await response.Content.ReadAsStringAsync();
 
         if (!response.IsSuccessStatusCode)
         {
+            // Lần capture trước PayPal đã thu tiền nhưng phía mình chưa kịp ghi nhận (rớt mạng, lỗi lưu DB...):
+            // tiền đã về rồi nên coi như thành công, để lần bấm lại không kẹt mãi ở "chờ thanh toán".
+            if ((int)response.StatusCode == 422 && rawBody.Contains("ORDER_ALREADY_CAPTURED"))
+                return;
+
             _logger.LogError(
                 "PayPal CaptureOrder thất bại. Status: {Status}. Body: {Body}",
                 response.StatusCode, rawBody);
@@ -107,6 +119,14 @@ public class PayPalClient : IPayPalClient
 
         if (status != "COMPLETED")
             throw ApiException.BadRequest($"Giao dịch PayPal chưa hoàn tất (trạng thái: {status})");
+    }
+
+    // PayPal sandbox không nhận VND nên quy đổi sang USD (2 chữ số thập phân), tối thiểu 0.01 USD.
+    private decimal ConvertVndToUsd(decimal amountVnd)
+    {
+        var rate = _options.VndToUsdRate > 0 ? _options.VndToUsdRate : 25000m;
+        var usd = Math.Round(amountVnd / rate, 2, MidpointRounding.AwayFromZero);
+        return usd < 0.01m ? 0.01m : usd;
     }
 
     // Access token của PayPal sống ~9 tiếng, nhưng để đơn giản (đúng scope hiện tại) mình xin token

@@ -1,12 +1,12 @@
 import { Route, Routes } from "react-router-dom";
-import ClientRoutes from "./ClientRoutes";
+import SiteRoutes from "./SiteRoutes";
 import AdminRoutes from "./AdminRoutes";
-import NotFoundPage from "@/pages/client/common/NotFoundPage";
+import NotFoundPage from "@/pages/public/common/NotFoundPage";
 
 export default function AppRoutes() {
   return (
     <Routes>
-      {ClientRoutes()}
+      {SiteRoutes()}
       {AdminRoutes()}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

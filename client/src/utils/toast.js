@@ -26,6 +26,9 @@ export const notify = {
       // iconTheme: { primary: "#fc7c7c", secondary: "#1c1b1b" },
     }),
 
+  // Thông báo trung tính (không phải thành công/lỗi), vd khách tự đóng popup thanh toán.
+  info: (message) => toast(message, { style: baseStyle }),
+
   // Dùng khi backend trả lỗi có message cụ thể (400/401/409...),
   // fallback về message mặc định nếu backend không trả message.
   apiError: (error, fallback = "Có lỗi xảy ra, vui lòng thử lại") => {

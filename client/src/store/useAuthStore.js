@@ -13,14 +13,27 @@ export const useAuthStore = create(
       // nếu không sẽ redirect nhầm về /login ngay cả khi thật ra vẫn còn đăng nhập hợp lệ.
       isChecking: true,
 
+      // Phiên hiện tại đăng nhập qua cửa nào: "client" (/login) hay "admin" (/admin/login).
+      // Hai cửa dùng cookie refresh khác nhau nên area quyết định refresh/logout phải gọi cặp endpoint nào.
+      // Không persist: mỗi lần mở trang được xác định lại ở bước bootstrap (App.jsx).
+      area: "client",
+
       // Gọi sau khi có ĐỦ cả accessToken lẫn user (từ /profile/me) - dùng cho cả login/register
       // lẫn bootstrap lúc app khởi động.
-      setAuth: ({ accessToken, user }) =>
-        set({ accessToken, user, isAuthenticated: true, isChecking: false }),
+      setAuth: ({ accessToken, user, area = "client" }) =>
+        set({
+          accessToken,
+          user,
+          area,
+          isAuthenticated: true,
+          isChecking: false,
+        }),
 
       // Chỉ set tạm accessToken - dùng ngay sau khi login/refresh xong nhưng CHƯA có profile,
       // để axios interceptor gắn được token vào request gọi /profile/me tiếp theo.
-      setAccessToken: (token) => set({ accessToken: token }),
+      // area chỉ truyền khi vừa đăng nhập / bootstrap; khi auto-refresh token thì giữ nguyên area cũ.
+      setAccessToken: (token, area) =>
+        set(area ? { accessToken: token, area } : { accessToken: token }),
 
       clearAuth: () =>
         set({
@@ -28,6 +41,7 @@ export const useAuthStore = create(
           user: null,
           isAuthenticated: false,
           isChecking: false,
+          area: "client",
         }),
     }),
     {

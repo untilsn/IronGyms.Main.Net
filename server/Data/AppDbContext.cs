@@ -19,8 +19,12 @@ public class AppDbContext : DbContext
     public DbSet<MemberMembership> MemberMemberships => Set<MemberMembership>();
     public DbSet<CheckIn> CheckIns => Set<CheckIn>();
 
+    public DbSet<TrainerAvailability> TrainerAvailabilities => Set<TrainerAvailability>();
+    public DbSet<TrainingSchedule> TrainingSchedules => Set<TrainingSchedule>();
+
     public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<ProductReview> ProductReviews => Set<ProductReview>();
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<Order> Orders => Set<Order>();
@@ -60,6 +64,11 @@ public class AppDbContext : DbContext
                 .WithOne(p => p.MemberDetail)
                 .HasForeignKey<MemberDetail>(d => d.ProfileId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Máy quét tra hội viên theo QrToken -> cần index; unique để một mã không bao giờ trỏ tới hai người.
+            e.HasIndex(d => d.QrToken)
+                .IsUnique()
+                .HasFilter("\"QrToken\" IS NOT NULL");
         });
 
         modelBuilder.Entity<TrainerDetail>(e =>
@@ -106,6 +115,60 @@ public class AppDbContext : DbContext
                 .WithMany(sd => sd.ManualCheckIns)
                 .HasForeignKey(c => c.StaffId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            e.HasOne(c => c.MemberMembership)
+                .WithMany()
+                .HasForeignKey(c => c.MemberMembershipId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(c => c.CheckedInAt);                        // lịch sử theo ngày
+            e.HasIndex(c => new { c.MemberId, c.CheckedInAt });    // kiểm tra quét trùng
+        });
+
+        // ---------- Lịch PT ----------
+        modelBuilder.Entity<TrainerAvailability>(e =>
+        {
+            e.HasOne(a => a.Trainer)
+                .WithMany(t => t.Availabilities)
+                .HasForeignKey(a => a.TrainerId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TrainingSchedule>(e =>
+        {
+            e.HasOne(b => b.Member)
+                .WithMany(md => md.TrainingSchedules)
+                .HasForeignKey(b => b.MemberId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(b => b.Trainer)
+                .WithMany(t => t.TrainingSchedules)
+                .HasForeignKey(b => b.TrainerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(b => b.MemberMembership)
+                .WithMany(m => m.TrainingSchedules)
+                .HasForeignKey(b => b.MemberMembershipId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(b => b.MemberMembershipId);
+            e.Property(b => b.Notes).HasMaxLength(500);
+            e.Property(b => b.CancelReason).HasMaxLength(500);
+
+            // Chống đặt trùng ở tầng DB - lớp bảo vệ thật, vì kiểm tra trong code vẫn có race condition
+            // khi hai người bấm cùng lúc. Status lưu dạng int: 2 = Cancelled, 3 = LateCancelled (nhả slot).
+            // Nếu sau này cấu hình HasConversion<string>() cho Status thì đổi filter thành
+            // NOT IN ('Cancelled','LateCancelled').
+            e.HasIndex(b => new { b.TrainerId, b.StartTime })
+                .IsUnique()
+                .HasDatabaseName(ScheduleConstraints.TrainerSlotIndex)
+                .HasFilter("\"Status\" NOT IN (2, 3)");
+
+            // Một hội viên không đặt 2 PT cùng giờ.
+            e.HasIndex(b => new { b.MemberId, b.StartTime })
+                .IsUnique()
+                .HasDatabaseName(ScheduleConstraints.MemberSlotIndex)
+                .HasFilter("\"Status\" NOT IN (2, 3)");
         });
 
         // ---------- Shop ----------
@@ -116,7 +179,18 @@ public class AppDbContext : DbContext
                 .HasForeignKey(p => p.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
+        modelBuilder.Entity<ProductReview>(e =>
+        {
+            e.HasOne(r => r.Product)
+                .WithMany(p => p.Reviews)
+                .HasForeignKey(r => r.ProductId)
+                .OnDelete(DeleteBehavior.Cascade); // xoá sản phẩm thì xoá luôn review của nó
 
+            e.HasOne(r => r.User)
+                .WithMany() // User không cần ngược lại danh sách review của mình, nên không thêm collection bên User
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Restrict); // không cho xoá User nếu còn review, tránh mất dữ liệu đánh giá
+        });
         modelBuilder.Entity<Cart>(e =>
         {
             e.HasIndex(c => c.MemberId).IsUnique();

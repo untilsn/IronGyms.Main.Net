@@ -7,7 +7,8 @@ export default function PasswordToggleButton({ visible, onToggle }) {
       type="button"
       onClick={onToggle}
       tabIndex={-1}
-      className="absolute top-1/2 right-3 -translate-y-1/2 text-irongyms-text/40 hover:text-irongyms-text/80"
+      aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+      className="absolute top-1/2 right-3 -translate-y-1/2 text-base-content/40 transition-colors hover:text-base-content/80"
     >
       {visible ? <EyeOff size={16} /> : <Eye size={16} />}
     </button>

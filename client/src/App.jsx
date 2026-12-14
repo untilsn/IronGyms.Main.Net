@@ -4,9 +4,10 @@ import { PrimeReactProvider } from "primereact/api";
 import { useEffect } from "react";
 
 import AppRoutes from "./router/AppRouter";
-import { authApi } from "./api/authApi";
 import { profileApi } from "./api/profileApi";
 import { useAuthStore } from "./store/useAuthStore";
+import { refreshSession } from "./utils/refreshSession";
+import ConfirmProvider from "./components/ui/ConfirmProvider";
 
 let hasBootstrapped = false;
 export default function App() {
@@ -16,11 +17,14 @@ export default function App() {
 
     async function bootstrap() {
       try {
-        const { accessToken } = await authApi.refresh();
-        useAuthStore.getState().setAccessToken(accessToken);
+        // Khu /admin dùng cookie refresh riêng nên chọn cửa theo đường dẫn lúc mở trang.
+        const { accessToken, area } = await refreshSession(
+          window.location.pathname,
+        );
+        useAuthStore.getState().setAccessToken(accessToken, area);
 
         const user = await profileApi.getMe();
-        useAuthStore.getState().setAuth({ accessToken, user });
+        useAuthStore.getState().setAuth({ accessToken, user, area });
       } catch {
         useAuthStore.getState().clearAuth();
       }
@@ -41,7 +45,9 @@ export default function App() {
   return (
     <PrimeReactProvider>
       <BrowserRouter>
-        <AppRoutes />
+        <ConfirmProvider>
+          <AppRoutes />
+        </ConfirmProvider>
         <Toaster
           position="top-right"
           toastOptions={{

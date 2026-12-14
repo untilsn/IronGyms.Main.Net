@@ -4,7 +4,7 @@ import FormField from "@/components/ui/FormField";
 import GoogleButton from "@/components/ui/GoogleButton";
 import PasswordToggleButton from "@/components/ui/PasswordToggleButton";
 
-import { useLogin } from "@/hooks/auth/useAuth";
+import { useLogin } from "@/hooks/useAuth";
 import { loginSchema } from "@/schemas/authSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dumbbell, User } from "lucide-react";
@@ -21,8 +21,8 @@ const demoAccounts = [
   },
   {
     label: "Trainer",
-    email: "trainer@test.com",
-    password: "55B;)0£2m#l",
+    email: "pt.minh@example.com",
+    password: "PtMinh@123",
     icon: Dumbbell,
   },
 ];
@@ -95,7 +95,7 @@ export default function LoginPage() {
           />
         </FormField>
 
-        <Button type="submit" loading={loginMutation.isPending}>
+        <Button type="submit" fullWidth loading={loginMutation.isPending}>
           Đăng nhập
         </Button>
       </form>

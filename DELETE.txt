@@ -1,0 +1,3 @@
+Các file cần XOÁ khỏi project (đã dùng pnpm, tránh Vercel/CI nhầm lockfile):
+
+  client/package-lock.json

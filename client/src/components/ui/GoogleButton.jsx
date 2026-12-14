@@ -1,13 +1,53 @@
-// Nút redirect sang endpoint challenge Google của backend ASP.NET Core -
-// dùng thẻ <a> thường (không cần thư viện OAuth phía frontend), backend
-// tự xử lý challenge rồi redirect ngược về app kèm cookie.
-const GOOGLE_LOGIN_URL = `${import.meta.env.VITE_API_URL}/auth/google`;
+// Nút đăng nhập Google dạng popup (Google Identity Services qua @react-oauth/google).
+// Popup trả về authorization code -> gửi cho backend (POST /auth/google) đổi lấy phiên đăng nhập.
+// Chỉ dành cho Member: backend từ chối email thuộc tài khoản mật khẩu hoặc Trainer/Staff/Admin.
+import { useGoogleLogin } from "@react-oauth/google";
+import { useGoogleAuth } from "@/hooks/useAuth";
+import { notify } from "@/utils/toast";
+import Button from "./Button";
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 export default function GoogleButton({ label = "Tiếp tục với Google" }) {
+  const googleAuth = useGoogleAuth();
+
+  const startGoogleLogin = useGoogleLogin({
+    flow: "auth-code",
+    ux_mode: "popup",
+    // Luôn cho chọn tài khoản, tránh tự đăng nhập nhầm tài khoản Google đang mở sẵn trên trình duyệt.
+    select_account: true,
+    onSuccess: ({ code }) => googleAuth.mutate(code),
+    // Lỗi từ Google. Người dùng bấm "Hủy" ở màn hình đồng ý (access_denied) thì im lặng, không báo lỗi.
+    onError: (error) => {
+      if (error?.error === "access_denied") return;
+      notify.error("Không thể đăng nhập bằng Google, vui lòng thử lại");
+    },
+    // Lỗi ngoài OAuth: tự đóng popup thì bỏ qua, popup bị chặn thì hướng dẫn mở lại.
+    onNonOAuthError: ({ type }) => {
+      if (type === "popup_failed_to_open") {
+        notify.error(
+          "Trình duyệt đang chặn cửa sổ đăng nhập Google, hãy cho phép popup rồi thử lại",
+        );
+      }
+    },
+  });
+
+  const handleClick = () => {
+    if (!GOOGLE_CLIENT_ID) {
+      notify.error("Đăng nhập Google chưa được cấu hình");
+      return;
+    }
+    // Phải gọi trực tiếp trong sự kiện click, nếu không trình duyệt sẽ chặn popup.
+    startGoogleLogin();
+  };
+
   return (
-    <a
-      href={GOOGLE_LOGIN_URL}
-      className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 py-2.5 text-sm transition-colors hover:border-neutral-content/50"
+    <Button
+      onClick={handleClick}
+      loading={googleAuth.isPending}
+      variant="outline"
+      fullWidth
+      className="normal-case"
     >
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
         <path
@@ -28,6 +68,6 @@ export default function GoogleButton({ label = "Tiếp tục với Google" }) {
         />
       </svg>
       {label}
-    </a>
+    </Button>
   );
 }

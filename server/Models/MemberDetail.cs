@@ -19,5 +19,6 @@ public class MemberDetail
     public ICollection<MemberMembership> Memberships { get; set; } = new List<MemberMembership>();
     public ICollection<CheckIn> CheckIns { get; set; } = new List<CheckIn>();
     public ICollection<Order> Orders { get; set; } = new List<Order>();
+    public ICollection<TrainingSchedule> TrainingSchedules { get; set; } = new List<TrainingSchedule>();
     public Cart? Cart { get; set; }
 }

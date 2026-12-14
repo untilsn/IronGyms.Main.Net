@@ -12,10 +12,12 @@ public class Profile
     public string? PhoneNumber { get; set; }
     public Gender? Gender { get; set; }
     public DateOnly? DateOfBirth { get; set; }
-    public string? AddressLine { get; set; }
-    public string? Ward { get; set; }
-    public string? District { get; set; }
-    public string? Province { get; set; }
+
+    // Địa chỉ theo địa giới hành chính 2 cấp (không còn quận/huyện).
+    public string? AddressLine { get; set; }   // số nhà, tên đường
+    public string? Ward { get; set; }          // phường/xã
+    public string? Province { get; set; }      // tỉnh/thành phố
+
     public string? AvatarUrl { get; set; }
     public string? AvatarPublicId { get; set; }
 

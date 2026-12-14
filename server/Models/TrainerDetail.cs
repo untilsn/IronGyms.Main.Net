@@ -9,4 +9,6 @@ public class TrainerDetail
     public string? Bio { get; set; }
 
     public Profile Profile { get; set; } = null!;
+    public ICollection<TrainerAvailability> Availabilities { get; set; } = new List<TrainerAvailability>();
+    public ICollection<TrainingSchedule> TrainingSchedules { get; set; } = new List<TrainingSchedule>();
 }

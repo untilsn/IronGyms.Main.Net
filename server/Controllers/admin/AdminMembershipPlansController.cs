@@ -1,14 +1,11 @@
 using IronGyms.Api.DTOs;
 using IronGyms.Api.Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IronGyms.Api.Controllers.Admin;
 
-[ApiController]
 [Route("api/admin/membership-plans")]
-[Authorize(Roles = "Admin")]
-public class AdminMembershipPlansController : ControllerBase
+public class AdminMembershipPlansController : AdminOnlyApiController
 {
     private readonly IMembershipPlanService _service;
 
@@ -28,8 +25,16 @@ public class AdminMembershipPlansController : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id)
     {
-        var result = await _service.GetByIdAsync(id, includeInactive: true);
+        var result = await _service.GetByIdForAdminAsync(id);
         return Ok(result);
+    }
+
+    [HttpPut("{id:guid}/status")]
+    public async Task<IActionResult> SetStatus(Guid id, [FromBody] UpdateMembershipPlanStatusRequestDto dto)
+    {
+        var result = await _service.SetStatusAsync(id, dto.IsActive);
+        var message = dto.IsActive ? "Đã mở bán gói tập" : "Đã tắt gói tập";
+        return Ok(new ApiResult<AdminMembershipPlanResponseDto> { Message = message, Data = result });
     }
 
     [HttpPost]
