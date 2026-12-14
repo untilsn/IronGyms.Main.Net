@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://IRONGYMS-API.onrender.com/api/:path*"
+      "destination": "https://irongyms-api.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
