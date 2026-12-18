@@ -19,17 +19,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
-// CORS - danh sách origin đọc từ config (env Render: Cors__AllowedOrigins__0, __1...).
-// Không cấu hình thì mặc định chỉ cho phép localhost:3000 (dev).
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-                     ?? new[] { "http://localhost:3000" };
-
+// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowClient", policy =>
     {
         policy
-            .WithOrigins(allowedOrigins)
+            .WithOrigins("http://localhost:3000")
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
@@ -132,7 +128,7 @@ builder.Services.AddScoped<ICheckInService, CheckInService>();
 builder.Services.AddScoped<IAdminCheckInService, AdminCheckInService>();
 builder.Services.AddScoped<IProductRevenueService, ProductRevenueService>();
 builder.Services.AddScoped<IAdminScheduleService, AdminScheduleService>();
-
+builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 // ============================================================
 // Authentication & Authorization
 // ============================================================
@@ -175,24 +171,14 @@ builder.Services.AddAuthorization();
 var app = builder.Build();
 
 // ============================================================
-// Migrate + seed data
+// Seed data (chỉ chạy lúc dev)
 // ============================================================
 
-using (var scope = app.Services.CreateScope())
+if (app.Environment.IsDevelopment())
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-    // Dev vẫn tự chạy "dotnet ef database update" như cũ;
-    // Production (Render) tự áp migration lúc khởi động.
-    if (!app.Environment.IsDevelopment())
-        await db.Database.MigrateAsync();
-
-    // Tạo tài khoản Admin đầu tiên nếu cấu hình Seed:AdminEmail / Seed:AdminPassword
-    // và hệ thống chưa có Admin nào (không làm gì nếu thiếu cấu hình).
-    await AdminSeeder.SeedAdminAsync(db, builder.Configuration);
-
-    if (app.Environment.IsDevelopment())
-        await DbSeeder.SeedProductsAsync(db);
+    await DbSeeder.SeedProductsAsync(db);
 }
 
 // ============================================================
@@ -209,11 +195,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// HTTPS - Render đã chuyển HTTP -> HTTPS ở lớp ngoài, chỉ cần redirect khi chạy local
-if (app.Environment.IsDevelopment())
-{
-    app.UseHttpsRedirection();
-}
+// HTTPS
+app.UseHttpsRedirection();
 
 // CORS
 app.UseCors("AllowClient");
@@ -225,9 +208,6 @@ app.UseAuthentication();
 
 // Authorization
 app.UseAuthorization();
-
-// Health check cho Render
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
 // Controllers
 app.MapControllers();

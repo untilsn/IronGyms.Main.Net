@@ -10,7 +10,7 @@ export const programs = [
     tagline: "Sức Mạnh Nguyên Bản",
     description:
       "Căng thẳng cơ học có tính toán để tối đa hoá phì đại cơ và sức mạnh thô.",
-    image: Images.program1,
+    image: Images.programsHero,
     duration: "60 phút",
     level: "Trung cấp - Nâng cao",
   },
@@ -20,7 +20,7 @@ export const programs = [
     name: "Metabolic",
     tagline: "Đốt Cháy Giới Hạn",
     description: "Bài tập cường độ cao rèn luyện hệ tim mạch không thể phá vỡ.",
-    image: Images.program2,
+    image: Images.programsMetabolic,
     duration: "45 phút",
     level: "Mọi cấp độ",
   },
@@ -31,11 +31,10 @@ export const programs = [
     tagline: "Tự Do Vận Động",
     description:
       "Giải phóng vận động và phục hồi có ý thức cho vận động viên hiện đại.",
-    image: Images.program3,
+    image: Images.programsMobility,
     duration: "50 phút",
     level: "Mọi cấp độ",
   },
-  // TODO: thay ảnh thật khi có — tạm dùng lại ảnh có sẵn trong project
   {
     id: "powerlifting",
     category: "Sức mạnh",
@@ -43,7 +42,7 @@ export const programs = [
     tagline: "Ba Bài Kinh Điển",
     description:
       "Squat, Deadlift, Bench Press — nền tảng của mọi vận động viên sức mạnh.",
-    image: Images.hero,
+    image: Images.programsPowerlifting,
     duration: "75 phút",
     level: "Nâng cao",
   },
@@ -54,7 +53,7 @@ export const programs = [
     tagline: "Tối Đa Trong Tối Thiểu",
     description:
       "Vòng lặp cường độ cực cao xen kẽ nghỉ ngắn — đốt calo tối ưu.",
-    image: Images.parallax,
+    image: Images.homeParallax,
     duration: "30 phút",
     level: "Trung cấp",
   },
@@ -65,7 +64,7 @@ export const programs = [
     tagline: "Phục Hồi Chủ Động",
     description:
       "Kéo giãn, foam rolling và thở có kiểm soát giúp cơ thể hồi phục nhanh hơn.",
-    image: Images.trainer3,
+    image: Images.programsRecoveryFlow,
     duration: "40 phút",
     level: "Mọi cấp độ",
   },

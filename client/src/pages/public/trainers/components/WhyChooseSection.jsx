@@ -26,13 +26,13 @@ export default function WhyChooseSection() {
 
         <div className="relative mx-auto aspect-[4/5] w-4/5">
           <img
-            src={Images.trainer2}
-            alt="Huấn luyện viên sức mạnh"
+            src={Images.whyChoose1}
+            alt="Học viên tập plank cùng nhóm"
             className="rounded-box absolute top-0 left-0 h-3/4 w-3/4 object-cover shadow-xl"
           />
           <img
-            src={Images.trainer3}
-            alt="Huấn luyện viên mobility"
+            src={Images.whyChoose2}
+            alt="Huấn luyện viên hướng dẫn học viên đấm bao cát"
             className="border-base-100 rounded-box absolute right-0 bottom-0 h-3/4 w-3/4 border-4 object-cover shadow-xl"
           />
         </div>

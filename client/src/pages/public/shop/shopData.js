@@ -1,7 +1,7 @@
 import { Images } from "@/assets/images";
 
 // Dữ liệu mock - chưa có API server. Ảnh tạm dùng lại asset sẵn có
-// (trainer1-3, program1-3) - thay bằng ảnh sản phẩm thật khi có.
+// (sample-trainer-1..3, sample-program-1..3) - thay bằng ảnh sản phẩm thật khi có.
 export const categories = [
   { id: "all", label: "Tất cả", count: 9 },
   { id: "clothing", label: "Trang phục", count: 4 },
@@ -30,8 +30,8 @@ export const products = [
     rating: 3.5,
     reviewCount: 12,
     category: "clothing",
-    image: Images.trainer1,
-    gallery: [Images.trainer1, Images.trainer2, Images.trainer3],
+    image: Images.sampleTrainer1,
+    gallery: [Images.sampleTrainer1, Images.sampleTrainer2, Images.sampleTrainer3],
     badge: "sale",
     shortDescription:
       "Legging co giãn 4 chiều, thấm hút mồ hôi tốt, phù hợp mọi buổi tập.",
@@ -47,8 +47,8 @@ export const products = [
     rating: 4.5,
     reviewCount: 8,
     category: "clothing",
-    image: Images.trainer2,
-    gallery: [Images.trainer2, Images.trainer1],
+    image: Images.sampleTrainer2,
+    gallery: [Images.sampleTrainer2, Images.sampleTrainer1],
     badge: "sale",
     shortDescription: "Áo khoác gym giữ ấm nhẹ, form slim-fit hiện đại.",
     description:
@@ -62,8 +62,8 @@ export const products = [
     rating: 5,
     reviewCount: 15,
     category: "clothing",
-    image: Images.trainer3,
-    gallery: [Images.trainer3],
+    image: Images.sampleTrainer3,
+    gallery: [Images.sampleTrainer3],
     badge: "new",
     shortDescription: "Áo thun cotton 100%, form regular, thoáng khí.",
     description:
@@ -77,8 +77,8 @@ export const products = [
     rating: 4,
     reviewCount: 6,
     category: "equipment",
-    image: Images.program1,
-    gallery: [Images.program1],
+    image: Images.sampleProgram1,
+    gallery: [Images.sampleProgram1],
     badge: "new",
     shortDescription: "Bộ dụng cụ tập tại nhà nhỏ gọn, đủ bài tập cơ bản.",
     description:
@@ -92,8 +92,8 @@ export const products = [
     rating: 4.5,
     reviewCount: 20,
     category: "supplements",
-    image: Images.program2,
-    gallery: [Images.program2],
+    image: Images.sampleProgram2,
+    gallery: [Images.sampleProgram2],
     shortDescription: "Whey protein nguyên chất, hỗ trợ phục hồi cơ sau tập.",
     description:
       "Whey protein cô lập, hàm lượng đạm cao, ít đường, hỗ trợ phục hồi và phát triển cơ bắp.",
@@ -106,8 +106,8 @@ export const products = [
     rating: 5,
     reviewCount: 9,
     category: "supplements",
-    image: Images.program3,
-    gallery: [Images.program3],
+    image: Images.sampleProgram3,
+    gallery: [Images.sampleProgram3],
     shortDescription: "Phiên bản thuần chay, không lactose.",
     description:
       "Đạm thực vật từ đậu Hà Lan và gạo lứt, phù hợp người ăn chay hoặc không dung nạp lactose.",
@@ -120,8 +120,8 @@ export const products = [
     rating: 3,
     reviewCount: 4,
     category: "accessories",
-    image: Images.trainer1,
-    gallery: [Images.trainer1],
+    image: Images.sampleTrainer1,
+    gallery: [Images.sampleTrainer1],
     shortDescription: "Bộ phụ kiện tập luyện: găng tay, dây đai cổ tay.",
     description:
       "Bộ 3 món: găng tay chống trơn, dây đai cổ tay và khăn thể thao — đủ dùng cho mọi buổi tập nặng.",
@@ -134,8 +134,8 @@ export const products = [
     rating: 4,
     reviewCount: 3,
     category: "accessories",
-    image: Images.trainer2,
-    gallery: [Images.trainer2],
+    image: Images.sampleTrainer2,
+    gallery: [Images.sampleTrainer2],
     shortDescription: "Bóng rổ size 7 tiêu chuẩn thi đấu.",
     description:
       "Bề mặt da PU chống trượt, bám tay tốt, phù hợp cả sân trong nhà và ngoài trời.",
@@ -149,8 +149,8 @@ export const products = [
     rating: 4,
     reviewCount: 7,
     category: "clothing",
-    image: Images.trainer3,
-    gallery: [Images.trainer3],
+    image: Images.sampleTrainer3,
+    gallery: [Images.sampleTrainer3],
     badge: "sale",
     shortDescription: "Áo nỉ giữ ấm, chất liệu cotton pha.",
     description:

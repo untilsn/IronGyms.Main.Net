@@ -1,0 +1,3 @@
+Thêm đúng 1 dòng này vào server/Program.cs, cạnh các dòng AddScoped khác (vd ngay sau dòng IAdminScheduleService):
+
+builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();

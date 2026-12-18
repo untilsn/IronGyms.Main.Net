@@ -19,8 +19,9 @@ export default function ProgramsPage() {
       <PageHero
         eyebrow="Lộ trình rèn luyện"
         title="Chương Trình Tập"
-        subtitle="Mỗi chương trình được thiết kế với mục tiêu rõ ràng — chọn đúng lộ trình cho hành trình của bạn."
-        image={Images.hero}
+        description="Mỗi chương trình được thiết kế với mục tiêu rõ ràng — chọn đúng lộ trình cho hành trình của bạn."
+        image={Images.programsHero}
+        imageAlt="Vận động viên nâng tạ đơn trong phòng tập"
       />
 
       <section className="wrapper py-24">

@@ -4,7 +4,7 @@ import { Images } from "@/assets/images";
 export default function ShopHero() {
   return (
     <PageHero
-      image={Images.hero}
+      image={Images.shopHero}
       imageAlt="Cửa hàng IronGyms"
       eyebrow="Trang bị cho hành trình"
       title="Cửa Hàng"

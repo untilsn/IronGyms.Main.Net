@@ -3,11 +3,11 @@ import Autoplay from "embla-carousel-autoplay";
 import { Images } from "@/assets/images";
 
 const brands = [
-  { src: Images.brand1, alt: "Nutrition Supplements" },
-  { src: Images.brand2, alt: "Fitness" },
-  { src: Images.brand3, alt: "Mountain Sport" },
-  { src: Images.brand4, alt: "Spartan Athletic" },
-  { src: Images.brand5, alt: "Đối tác" },
+  { src: Images.aboutBrand1, alt: "Nutrition Supplements" },
+  { src: Images.aboutBrand2, alt: "Fitness" },
+  { src: Images.aboutBrand3, alt: "Mountain Sport" },
+  { src: Images.aboutBrand4, alt: "Spartan Athletic" },
+  { src: Images.aboutBrand5, alt: "Đối tác" },
 ];
 
 export default function BrandsCarousel() {

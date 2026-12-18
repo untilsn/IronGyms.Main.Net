@@ -9,7 +9,7 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
-        image={Images.hero}
+        image={Images.contactHero}
         imageAlt="Không gian phòng tập IronGyms"
         eyebrow="Luôn sẵn sàng hỗ trợ"
         title="Kết Nối Với Chúng Tôi"

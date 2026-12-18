@@ -25,7 +25,7 @@ export default function ParallaxSection() {
   return (
     <section
       className="parallax-bg relative flex min-h-[70vh] items-center justify-center bg-cover bg-center bg-no-repeat py-24 md:bg-fixed"
-      style={{ backgroundImage: `url(${Images.parallax})` }}
+      style={{ backgroundImage: `url(${Images.homeParallax})` }}
     >
       <div className="bg-base-100/70 absolute inset-0" />
 

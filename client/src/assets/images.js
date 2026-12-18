@@ -1,55 +1,113 @@
-import hero from "./images/hero.jpg";
-import icon1 from "./images/icon1.png";
-import icon2 from "./images/icon2.png";
-import icon3 from "./images/icon3.png";
-import icon4 from "./images/icon4.png";
-import program1 from "./images/program1.jpg";
-import program2 from "./images/program2.jpg";
-import program3 from "./images/program3.jpg";
-import trainer1 from "./images/trainer1.jpg";
-import trainer2 from "./images/trainer2.jpg";
-import trainer3 from "./images/trainer3.jpg";
-import parallax from "./images/parallax.jpg";
-import reviewer1 from "./images/reviewer1.jpg";
-import reviewer2 from "./images/reviewer2.jpg";
-import reviewer3 from "./images/reviewer3.jpg";
+// Quy ước đặt tên file: <trang>-<vị trí>[-số].webp (kebab-case)
+//   home-*      : trang chủ            programs-* : trang chương trình tập
+//   about-*     : giới thiệu           pricing-*  : bảng giá
+//   contact-*   : liên hệ              shop-*     : cửa hàng
+//   trainers-*  : huấn luyện viên      auth-*     : đăng nhập / đăng ký
+//   reviewer-*, sample-* : ảnh dùng chung nhiều trang (avatar khách, ảnh mẫu tạm)
+// Ảnh chưa dùng đến nằm trong thư mục ./images/_unused (không import ở đây).
+
+//home
+import homeHero from "./images/home-hero.webp";
+import homeParallax from "./images/home-parallax.webp";
+
+//auth
+import authBg from "./images/auth-bg.webp";
+
 //about
-import aboutHero from "./images/about-hero.jpg";
-import aboutStory from "./images/about-us2.jpg";
-import aboutVision from "./images/about-vision.jpeg";
-//brand
-import brand1 from "./images/brand1.png";
-import brand2 from "./images/brand2.png";
-import brand3 from "./images/brand3.png";
-import brand4 from "./images/brand4.png";
-import brand5 from "./images/brand5.png";
+import aboutHero from "./images/about-hero.webp";
+import aboutStory from "./images/about-story.webp";
+import aboutVision from "./images/about-vision.webp";
+import aboutBrand1 from "./images/about-brand-1.webp";
+import aboutBrand2 from "./images/about-brand-2.webp";
+import aboutBrand3 from "./images/about-brand-3.webp";
+import aboutBrand4 from "./images/about-brand-4.webp";
+import aboutBrand5 from "./images/about-brand-5.webp";
+
+//programs
+import programsHero from "./images/programs-hero.webp";
+import programsMetabolic from "./images/programs-metabolic.webp";
+import programsMobility from "./images/programs-mobility.webp";
+import programsPowerlifting from "./images/programs-powerlifting.webp";
+import programsRecoveryFlow from "./images/programs-recovery-flow.webp";
+import programsNewsletter from "./images/programs-newsletter.webp";
+
+//pricing / contact / shop
+import pricingHero from "./images/pricing-hero.webp";
+import contactHero from "./images/contact-hero.webp";
+import shopHero from "./images/shop-hero.webp";
+
+//trainers
+import trainersHero from "./images/trainers-hero.webp";
+import trainerEmmaLewis from "./images/trainers-spotlight-emma-lewis.webp";
+import trainerMarcusThorne from "./images/trainers-spotlight-marcus-thorne.webp";
+import trainerJulianKross from "./images/trainers-spotlight-julian-kross.webp";
+import trainWithUs1 from "./images/trainers-train-with-us-1.webp";
+import trainWithUs2 from "./images/trainers-train-with-us-2.webp";
+import trainWithUs3 from "./images/trainers-train-with-us-3.webp";
+import whyChoose1 from "./images/trainers-why-choose-1.webp";
+import whyChoose2 from "./images/trainers-why-choose-2.webp";
+
+//shared
+import reviewer1 from "./images/reviewer-1.webp";
+import reviewer2 from "./images/reviewer-2.webp";
+import reviewer3 from "./images/reviewer-3.webp";
+import sampleProgram1 from "./images/sample-program-1.webp";
+import sampleProgram2 from "./images/sample-program-2.webp";
+import sampleProgram3 from "./images/sample-program-3.webp";
+import sampleTrainer1 from "./images/sample-trainer-1.webp";
+import sampleTrainer2 from "./images/sample-trainer-2.webp";
+import sampleTrainer3 from "./images/sample-trainer-3.webp";
 
 export const Images = {
-  hero,
-  icon1,
-  icon2,
-  icon3,
-  icon4,
-  program1,
-  program2,
-  program3,
-  trainer1,
-  trainer2,
-  trainer3,
-  parallax,
-  reviewer1,
-  reviewer2,
-  reviewer3,
+  //home
+  homeHero,
+  homeParallax,
+
+  //auth
+  authBg,
 
   //about
   aboutHero,
   aboutStory,
   aboutVision,
-  brand1,
-  brand2,
-  brand3,
-  brand4,
-  brand5,
+  aboutBrand1,
+  aboutBrand2,
+  aboutBrand3,
+  aboutBrand4,
+  aboutBrand5,
 
-  //program
+  //programs
+  programsHero,
+  programsMetabolic,
+  programsMobility,
+  programsPowerlifting,
+  programsRecoveryFlow,
+  programsNewsletter,
+
+  //pricing / contact / shop
+  pricingHero,
+  contactHero,
+  shopHero,
+
+  //trainers
+  trainersHero,
+  trainerEmmaLewis,
+  trainerMarcusThorne,
+  trainerJulianKross,
+  trainWithUs1,
+  trainWithUs2,
+  trainWithUs3,
+  whyChoose1,
+  whyChoose2,
+
+  //shared
+  reviewer1,
+  reviewer2,
+  reviewer3,
+  sampleProgram1,
+  sampleProgram2,
+  sampleProgram3,
+  sampleTrainer1,
+  sampleTrainer2,
+  sampleTrainer3,
 };

@@ -1,19 +1,23 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
-import {
-  CalendarDays,
-  CreditCard,
-  ChevronRight,
-  Receipt,
-  ShoppingBag,
-} from "lucide-react";
 
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import AdminStatTile from "@/components/admin/AdminStatTile";
+import Button from "@/components/ui/Button";
+import { useAdminDashboard } from "@/hooks/admin/useAdminDashboard";
 import { getAdminNavGroups } from "@/layouts/admin/adminNav";
 import { useAuthStore } from "@/store/useAuthStore";
-import { ADMIN_ONLY } from "@/utils/adminRoles";
+import { formatCurrency } from "@/utils/formatCurrency";
 import { VN_TZ } from "@/utils/scheduleTime";
+
+import ExpiringMembershipsCard from "./dashboard/components/ExpiringMembershipsCard";
+import LowStockCard from "./dashboard/components/LowStockCard";
+import PlanDistributionCard from "./dashboard/components/PlanDistributionCard";
+import RecentActivityCard from "./dashboard/components/RecentActivityCard";
+import RevenueTrendCard from "./dashboard/components/RevenueTrendCard";
+import TodaySchedulesCard from "./dashboard/components/TodaySchedulesCard";
+import WorkQueueCard from "./dashboard/components/WorkQueueCard";
+import { compareHint } from "./dashboard/components/dashboardUtils";
 
 const todayFormatter = new Intl.DateTimeFormat("vi-VN", {
   timeZone: VN_TZ,
@@ -23,71 +27,13 @@ const todayFormatter = new Intl.DateTimeFormat("vi-VN", {
   year: "numeric",
 });
 
-// roles: chỉ hiện ô cho role được phép (doanh thu chỉ dành cho Admin).
-const STAT_TILES = [
-  {
-    label: "Hội viên đang hoạt động",
-    hint: "Có gói Active còn hạn",
-    tone: "primary",
-  },
-  {
-    label: "Doanh thu tháng này",
-    hint: "Các giao dịch đã thành công",
-    tone: "success",
-    roles: ADMIN_ONLY,
-  },
-  { label: "Check-in hôm nay", hint: "Số lượt vào phòng tập", tone: "info" },
-  {
-    label: "Gói sắp hết hạn",
-    hint: "Trong 7 ngày tới",
-    tone: "warning",
-  },
-];
-
-// Hàng đợi việc cần xử lý: mỗi dòng dẫn thẳng tới trang xử lý.
-const QUEUE = [
-  {
-    label: "Thanh toán chờ xác nhận",
-    hint: "Tiền mặt đã nhận nhưng chưa kích hoạt gói",
-    to: "/admin/payments",
-    icon: Receipt,
-  },
-  {
-    label: "Đơn hàng mới",
-    hint: "Đơn cần xác nhận và chuẩn bị",
-    to: "/admin/orders",
-    icon: ShoppingBag,
-  },
-  {
-    label: "Buổi PT hôm nay",
-    hint: "Theo dõi và đánh dấu kết quả",
-    to: "/admin/schedules",
-    icon: CalendarDays,
-  },
-  {
-    label: "Gói chờ thanh toán",
-    hint: "Hội viên đã đăng ký nhưng chưa thanh toán",
-    to: "/admin/memberships",
-    icon: CreditCard,
-  },
-];
-
-function Panel({ title, children }) {
-  return (
-    <section className="rounded-box border border-base-content/10 bg-base-200">
-      <h2 className="border-b border-base-content/10 px-5 py-3 font-display text-xs font-bold tracking-widest uppercase">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
 export default function AdminDashboardPage() {
   const user = useAuthStore((state) => state.user);
   const role = user?.role;
 
-  // Chỉ hiện lối tắt tới những trang mà role này thật sự vào được.
+  const { data, isLoading, isError, isFetching, refetch } = useAdminDashboard();
+
+  // Chỉ hiện lối tắt / liên kết tới những trang mà role này thật sự vào được.
   const allowedPaths = useMemo(
     () =>
       new Set(
@@ -97,76 +43,134 @@ export default function AdminDashboardPage() {
       ),
     [role],
   );
+  const linkIf = (path) => (allowedPaths.has(path) ? path : undefined);
 
-  const tiles = STAT_TILES.filter((tile) => !tile.roles || tile.roles.includes(role));
-  const queue = QUEUE.filter((item) => allowedPaths.has(item.to));
+  const header = (
+    <AdminPageHeader
+      title="Tổng quan"
+      description={`Xin chào${user?.fullName ? `, ${user.fullName}` : ""}. Đây là tình hình phòng tập hôm nay.`}
+      actions={
+        <div className="flex flex-wrap items-end gap-3">
+          <p className="text-sm text-base-content/50 capitalize">
+            {todayFormatter.format(new Date())}
+          </p>
+          <Button
+            size="xs"
+            variant="outline"
+            fullWidth={false}
+            disabled={isFetching}
+            onClick={() => refetch()}
+          >
+            {isFetching ? "Đang cập nhật…" : "Làm mới"}
+          </Button>
+        </div>
+      }
+    />
+  );
+
+  if (isLoading) return <AdminPageSkeleton />;
+
+  if (isError || !data) {
+    return (
+      <>
+        {header}
+        <div className="flex flex-col items-center gap-3 rounded-box border border-error/30 bg-error/5 px-6 py-10 text-center">
+          <p className="text-sm text-error">
+            Không tải được số liệu tổng quan.
+          </p>
+          <Button
+            size="sm"
+            variant="ghost"
+            fullWidth={false}
+            onClick={() => refetch()}
+          >
+            Thử lại
+          </Button>
+        </div>
+      </>
+    );
+  }
+
+  const { stats, queue, revenue } = data;
+  const showRevenue = stats.revenueThisMonth != null;
+
+  const revenueCompare = compareHint(
+    stats.revenueThisMonth,
+    stats.revenueLastMonth,
+    "tháng trước",
+  );
+  const checkInDiff = stats.checkInsToday - stats.checkInsYesterday;
 
   return (
     <>
-      <AdminPageHeader
-        title="Tổng quan"
-        description={`Xin chào${user?.fullName ? `, ${user.fullName}` : ""}. Đây là tình hình phòng tập hôm nay.`}
-        actions={
-          <p className="self-end text-sm text-base-content/50 capitalize">
-            {todayFormatter.format(new Date())}
-          </p>
-        }
-      />
+      {header}
 
+      {/* Hàng số liệu */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {tiles.map((tile) => (
-          <AdminStatTile key={tile.label} {...tile} />
-        ))}
+        <AdminStatTile
+          label="Hội viên đang hoạt động"
+          value={stats.activeMembers.toLocaleString("vi-VN")}
+          hint="Có gói Active còn hạn"
+          tone="primary"
+        />
+        {showRevenue && (
+          <AdminStatTile
+            label="Doanh thu tháng này"
+            value={formatCurrency(stats.revenueThisMonth)}
+            hint={revenueCompare.hint ?? "Các giao dịch đã thành công"}
+            tone="success"
+            valueClassName="text-2xl"
+          />
+        )}
+        <AdminStatTile
+          label="Check-in hôm nay"
+          value={stats.checkInsToday.toLocaleString("vi-VN")}
+          hint={
+            checkInDiff === 0
+              ? `Bằng hôm qua (${stats.checkInsYesterday})`
+              : `${checkInDiff > 0 ? "+" : "−"}${Math.abs(checkInDiff)} so với hôm qua (${stats.checkInsYesterday})`
+          }
+          tone="info"
+        />
+        <AdminStatTile
+          label="Gói sắp hết hạn"
+          value={stats.expiringSoon.toLocaleString("vi-VN")}
+          hint="Trong 7 ngày tới"
+          tone={stats.expiringSoon > 0 ? "warning" : "primary"}
+        />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Panel title="Việc cần xử lý">
-          <ul>
-            {queue.map(({ label, hint, to, icon: Icon }) => (
-              <li
-                key={to}
-                className="border-b border-base-content/5 last:border-b-0"
-              >
-                <Link
-                  to={to}
-                  className="group flex items-center gap-4 px-5 py-3.5 outline-none transition-colors hover:bg-base-content/5 focus-visible:bg-base-content/5"
-                >
-                  <Icon size={18} className="shrink-0 text-base-content/40 transition-colors group-hover:text-primary" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium">{label}</span>
-                    <span className="block truncate text-xs text-base-content/45">
-                      {hint}
-                    </span>
-                  </span>
-                  <span className="font-display text-xl font-bold text-base-content/30 tabular-nums">
-                    —
-                  </span>
-                  <ChevronRight size={16} className="shrink-0 text-base-content/25 transition-colors group-hover:text-primary" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="border-t border-base-content/10 px-5 py-3 text-xs text-base-content/40">
-            Số lượng sẽ hiển thị khi kết nối dữ liệu.
-          </p>
-        </Panel>
+      {/* Việc cần xử lý + biểu đồ doanh thu (Admin) / hoạt động (Staff) */}
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <WorkQueueCard queue={queue} allowedPaths={allowedPaths} />
+        {revenue ? (
+          <RevenueTrendCard revenue={revenue} />
+        ) : (
+          <RecentActivityCard items={data.recentActivity} />
+        )}
+      </div>
 
-        <Panel title="Hoạt động gần đây">
-          <div aria-hidden="true" className="space-y-4 p-5">
-            {[72, 58, 84, 46, 66].map((width, index) => (
-              <div key={index} className="flex items-center gap-3">
-                <span className="size-2 shrink-0 rounded-full bg-base-300" />
-                <span
-                  style={{ width: `${width}%` }}
-                  className="h-2.5 rounded-full bg-base-300 motion-safe:animate-pulse"
-                />
-              </div>
-            ))}
-          </div>
-          <p className="border-t border-base-content/10 px-5 py-3 text-xs text-base-content/40">
-            Dòng thời gian check-in, thanh toán và đăng ký gói sẽ hiển thị ở đây.
-          </p>
-        </Panel>
+      <div className="mt-6 grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        {revenue && <RecentActivityCard items={data.recentActivity} />}
+        <TodaySchedulesCard
+          items={data.todaySchedules}
+          to={linkIf("/admin/schedules")}
+        />
+        <ExpiringMembershipsCard
+          items={data.expiringMemberships}
+          to={linkIf("/admin/memberships")}
+        />
+        <PlanDistributionCard
+          items={data.planDistribution}
+          to={linkIf("/admin/membership-plans")}
+        />
+        <LowStockCard
+          items={data.lowStockProducts}
+          count={data.lowStockCount}
+          threshold={data.lowStockThreshold}
+          to={linkIf("/admin/products")}
+          canOpen={allowedPaths.has("/admin/products")}
+        />
       </div>
     </>
   );

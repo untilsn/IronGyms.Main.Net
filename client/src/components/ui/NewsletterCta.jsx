@@ -30,7 +30,7 @@ export default function NewsletterCta() {
 
         <div className="editorial-clip bg-primary/20 relative hidden w-1/3 md:block">
           <img
-            src={Images.parallax}
+            src={Images.programsNewsletter}
             alt="Cộng đồng IronGyms"
             className="h-full w-full object-cover opacity-60 mix-blend-overlay grayscale"
           />

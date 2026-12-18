@@ -4,19 +4,19 @@ export const programs = [
   {
     title: "Strength",
     description: "Calculated mechanical tension for maximum hypertrophy and raw power.",
-    image: Images.program1,
+    image: Images.sampleProgram1,
     span: "md:col-span-7",
   },
   {
     title: "Metabolic",
     description: "High-output conditioning to forge an unbreakable engine.",
-    image: Images.program2,
+    image: Images.sampleProgram2,
     span: "md:col-span-5",
   },
   {
     title: "Mobility",
     description: "Kinetic freedom and conscious recovery for the modern athlete.",
-    image: Images.program3,
+    image: Images.sampleProgram3,
     span: "md:col-span-5",
   },
 ];
@@ -26,20 +26,20 @@ export const trainers = [
     name: "Marcus Thorne",
     role: "Head of Performance",
     bio: "Specializing in Olympic lifting and biomechanical efficiency with 12+ years of elite coaching.",
-    image: Images.trainer1,
+    image: Images.sampleTrainer1,
   },
   {
     name: "Elena Vance",
     role: "Conditioning Lead",
     bio: "Former track athlete focused on VO2 max optimization and metabolic conditioning.",
-    image: Images.trainer2,
+    image: Images.sampleTrainer2,
     offset: true,
   },
   {
     name: "Julian Kross",
     role: "Mobility Specialist",
     bio: "Master of functional range conditioning and restorative movement patterns.",
-    image: Images.trainer3,
+    image: Images.sampleTrainer3,
   },
 ];
 

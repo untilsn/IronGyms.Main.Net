@@ -22,7 +22,7 @@ export default function StorySection() {
           <div className="group rounded-box relative aspect-[4/3] overflow-hidden">
             <img
               src={Images.aboutStory}
-              alt="Huấn luyện viên hướng dẫn học viên tập luyện"
+              alt="Bộ kettlebell trong phòng tập"
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           </div>

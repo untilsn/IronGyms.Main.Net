@@ -15,7 +15,7 @@ export const trainers = [
     location: "IronGyms Q1",
     bio: "Năng động, giàu năng lượng và đam mê chuyển động. Emma xây dựng các bài tập functional giúp bạn khoẻ mạnh mỗi ngày. Mỗi buổi tập đều có sự vận động, mồ hôi và động lực.",
     tags: ["Mobility", "Core Stability", "Group Workouts"],
-    image: Images.trainer1,
+    image: Images.trainerEmmaLewis,
     socials: [
       { type: "instagram", url: "https://instagram.com" },
       { type: "facebook", url: "https://facebook.com" },
@@ -29,7 +29,7 @@ export const trainers = [
     location: "IronGyms Q1",
     bio: "Hơn 12 năm huấn luyện đỉnh cao, chuyên sâu Olympic lifting và tối ưu cơ sinh học. Marcus giúp bạn nâng mức tạ và hiệu suất lên tầm cao mới.",
     tags: ["Strength", "Olympic Lifting", "1-1 Coaching"],
-    image: Images.trainer2,
+    image: Images.trainerMarcusThorne,
     socials: [
       { type: "instagram", url: "https://instagram.com" },
       { type: "facebook", url: "https://facebook.com" },
@@ -43,7 +43,7 @@ export const trainers = [
     location: "IronGyms Q1",
     bio: "Bậc thầy về functional range conditioning và phục hồi vận động. Julian giúp bạn tập luyện bền vững, không chấn thương, hiệu quả lâu dài.",
     tags: ["Recovery", "Flexibility", "Injury Prevention"],
-    image: Images.trainer3,
+    image: Images.trainerJulianKross,
     socials: [
       { type: "instagram", url: "https://instagram.com" },
       { type: "facebook", url: "https://facebook.com" },
@@ -57,19 +57,19 @@ export const trainWithUsFeatures = [
     id: "coaches",
     icon: Dumbbell,
     label: "Huấn luyện viên giàu kinh nghiệm",
-    image: Images.program1,
+    image: Images.trainWithUs1,
   },
   {
     id: "plans",
     icon: HandFist,
     label: "Giáo án cá nhân hoá cho mọi người",
-    image: Images.program2,
+    image: Images.trainWithUs2,
   },
   {
     id: "tracking",
     icon: Podium,
     label: "Theo dõi tiến độ thực tế",
-    image: Images.program3,
+    image: Images.trainWithUs3,
   },
 ];
 

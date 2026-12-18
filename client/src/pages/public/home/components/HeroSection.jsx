@@ -7,9 +7,9 @@ export default function HeroSection() {
     <section className="relative flex min-h-screen items-center pb-20">
       <div
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-40 md:bg-fixed"
-        style={{ backgroundImage: `url(${Images.hero})` }}
+        style={{ backgroundImage: `url(${Images.homeHero})` }}
         role="img"
-        aria-label="Vận động viên tập luyện với tạ đòn trong phòng gym tối"
+        aria-label="Phòng tập IronGyms với hàng tạ và thiết bị trong ánh sáng đỏ"
       />
       <div className="absolute inset-0 z-0 bg-gradient-to-r from-base-100 via-base-100/60 to-transparent" />
       <div className="absolute inset-0 z-0 bg-gradient-to-t from-base-100 via-transparent to-transparent" />

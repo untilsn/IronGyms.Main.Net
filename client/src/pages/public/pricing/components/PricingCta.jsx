@@ -5,7 +5,7 @@ export default function PricingCta() {
   return (
     <section className="wrapper relative mb-24 flex h-[420px] items-center justify-center overflow-hidden rounded-box">
       <img
-        src={Images.program2}
+        src={Images.sampleProgram2}
         alt="Không gian phòng gym cao cấp về đêm"
         className="absolute inset-0 h-full w-full scale-110 object-cover opacity-20 grayscale"
       />

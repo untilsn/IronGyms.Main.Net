@@ -6,7 +6,7 @@ export default function PricingHero() {
       {/* Ảnh nền mờ - cùng kỹ thuật với HeroSection/PageHero để đồng bộ toàn site */}
       <div
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-30 md:bg-fixed"
-        style={{ backgroundImage: `url(${Images.pricingHero ?? Images.hero})` }}
+        style={{ backgroundImage: `url(${Images.pricingHero})` }}
         role="img"
         aria-label="Không gian phòng tập IronGyms"
       />

@@ -9,7 +9,7 @@ export default function VisionSection() {
           <div className="rounded-box aspect-[4/3] overflow-hidden md:order-1">
             <img
               src={Images.aboutVision}
-              alt="Dụng cụ tạ kettlebell trong phòng gym"
+              alt="Không gian phòng tập với bao đấm và cửa kính lớn"
               className="h-full w-full object-cover"
             />
           </div>
